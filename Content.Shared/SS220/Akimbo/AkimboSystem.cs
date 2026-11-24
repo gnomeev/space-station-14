@@ -6,6 +6,7 @@ using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Shared.Containers;
 
 public sealed class AkimboSystem : EntitySystem
 {
@@ -17,7 +18,29 @@ public sealed class AkimboSystem : EntitySystem
     {
         base.Initialize();
         SubscribeAllEvent<RequestShootEvent>(OnRequestShoot);
+        SubscribeLocalEvent<AkimboComponent, EntGotInsertedIntoContainerMessage>(OnInsert);
+        SubscribeLocalEvent<AkimboComponent, EntGotRemovedFromContainerMessage>(OnRemove);
         SubscribeLocalEvent<AkimboComponent, GetVerbsEvent<Verb>>(OnGetVerb);
+        SubscribeLocalEvent<AkimboComponent, GunRefreshModifiersEvent>(OnGunRefresh);
+    }
+
+    private void OnInsert(Entity<AkimboComponent> ent, ref EntGotInsertedIntoContainerMessage args)
+    {
+        _gun.RefreshModifiers(ent.Owner);
+    }
+
+    private void OnRemove(Entity<AkimboComponent> ent, ref EntGotRemovedFromContainerMessage args)
+    {
+        _gun.RefreshModifiers(ent.Owner);
+    }
+
+    private void OnGunRefresh(Entity<AkimboComponent> ent, ref GunRefreshModifiersEvent args)
+    {
+        if (!ent.Comp.IsOn)
+            return;
+
+        args.MinAngle *= ent.Comp.SpreadMultiplier;
+        args.MaxAngle *= ent.Comp.SpreadMultiplier;
     }
 
     private void OnGetVerb(Entity<AkimboComponent> ent, ref GetVerbsEvent<Verb> args)
@@ -58,6 +81,9 @@ public sealed class AkimboSystem : EntitySystem
             if (gunComponent != null && akimboComponent.IsOn)
                 gunList.Add((held, gunComponent));
         }
+
+        if (gunList.Count <= 1)
+            return;
 
         foreach (var gun in gunList)
         {
