@@ -98,6 +98,7 @@
     zeroVisible: true
   - type: Appearance
   - type: Akimbo #ss220-akimbo-add
+    requiredLevel: 5
 
 - type: entity
   name: C-20r submachine gun
@@ -325,6 +326,7 @@
     - SecBeltEquip
 # SS220-sec-gear-size-fix-end
   - type: Akimbo # ss220-akimbo-add
+    requiredLevel: 5
 
 - type: entity
   name: brown briefcase

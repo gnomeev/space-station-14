@@ -209,6 +209,7 @@
     - Sidearm
     - LaserWeapon
   - type: Akimbo
+    requiredLevel: 5
 
 - type: entity
   name: retro laser blaster
@@ -239,6 +240,7 @@
     - Sidearm
     - LaserWeapon
   - type: Akimbo
+    requiredLevel: 5
 
 - type: entity
   name: makeshift laser pistol
@@ -279,6 +281,7 @@
     - Sidearm
     - LaserWeapon
   - type: Akimbo
+    requiredLevel: 5
 
 - type: entity
   name: tesla gun
@@ -373,6 +376,7 @@
     - LaserWeapon
   - type: DnaLockable #SS220-dna-lock
   - type: Akimbo
+    requiredLevel: 5
 
 - type: entity
   name: pulse carbine

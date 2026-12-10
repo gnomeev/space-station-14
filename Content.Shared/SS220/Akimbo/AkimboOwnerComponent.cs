@@ -4,10 +4,5 @@ namespace Content.Shared.SS220.Akimbo;
 public sealed partial class AkimboOwnerComponent : Component
 {
     [DataField]
-    public bool IsOn;
-    [DataField]
-    public string AkimboToggleAction = "ActionAkimboToggle";
-
-    [DataField]
-    public EntityUid? AkimboToggleActionEntity;
+    public int Level;
 }

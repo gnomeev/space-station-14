@@ -1,27 +1,40 @@
 namespace Content.Shared.SS220.Akimbo;
 
 using Content.Shared.CombatMode;
+using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.SS220.Experience.Components;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Network;
 
-public sealed class AkimboSystem : EntitySystem
+public sealed partial class AkimboSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private INetManager _netManager = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeAllEvent<RequestShootEvent>(OnRequestShoot);
+
         SubscribeLocalEvent<AkimboComponent, EntGotInsertedIntoContainerMessage>(OnInsert);
         SubscribeLocalEvent<AkimboComponent, EntGotRemovedFromContainerMessage>(OnRemove);
-        SubscribeLocalEvent<AkimboComponent, GetVerbsEvent<Verb>>(OnGetVerb);
+
         SubscribeLocalEvent<AkimboComponent, GunRefreshModifiersEvent>(OnGunRefresh);
+        SubscribeLocalEvent<AkimboComponent, GetVerbsEvent<Verb>>(OnGetVerb);
+        SubscribeLocalEvent<AkimboComponent, ExaminedEvent>(OnExamined);
+    }
+
+    private void OnExamined(Entity<AkimboComponent> ent, ref ExaminedEvent args)
+    {
+        var loc = Loc.GetString("akimbo-examined", ("level", ent.Comp.RequiredLevel));
+        args.PushMarkup(loc, 10);
     }
 
     private void OnInsert(Entity<AkimboComponent> ent, ref EntGotInsertedIntoContainerMessage args)
@@ -48,12 +61,24 @@ public sealed class AkimboSystem : EntitySystem
         if (!args.CanInteract || !args.CanAccess)
             return;
 
+        if (!TryComp<ExperienceComponent>(args.User, out var expComp))
+            return;
+
+        var skillEntity = expComp.SkillEntityContainer.ContainedEntity; // it's looks wrong to do idk
+
+        if (!TryComp<AkimboOwnerComponent>(skillEntity, out var userComp))
+            return;
+
+        if (userComp.Level < ent.Comp.RequiredLevel)
+            return;
+
         var verb = new Verb
         {
-            Text = Loc.GetString("Переключить стрельбу с двух рук"),
+            Text = Loc.GetString("akimbo-verb"),
             Act = () =>
             {
                 ent.Comp.IsOn = !ent.Comp.IsOn;
+                _gun.RefreshModifiers(ent.Owner);
             },
         };
 
@@ -64,6 +89,14 @@ public sealed class AkimboSystem : EntitySystem
     {
         var user = args.SenderSession.AttachedEntity;
 
+        if (!TryComp<ExperienceComponent>(user, out var expComp))
+            return;
+
+        var skillEntity = expComp.SkillEntityContainer.ContainedEntity; // it's looks wrong to do idk
+
+        if (!TryComp<AkimboOwnerComponent>(skillEntity, out var ownerComp))
+            return;
+
         if (user == null || !_combatMode.IsInCombatMode(user))
             return;
 
@@ -72,18 +105,18 @@ public sealed class AkimboSystem : EntitySystem
 
         foreach (var held in hands)
         {
+            if (held == GetEntity(ev.Gun))
+                continue;
+
             if (!TryComp<AkimboComponent>(held, out var akimboComponent))
                 continue;
 
             if (!TryComp<GunComponent>(held, out var gunComponent))
                 continue;
 
-            if (gunComponent != null && akimboComponent.IsOn)
+            if (akimboComponent.IsOn && ownerComp.Level >= akimboComponent.RequiredLevel)
                 gunList.Add((held, gunComponent));
         }
-
-        if (gunList.Count <= 1)
-            return;
 
         foreach (var gun in gunList)
         {
