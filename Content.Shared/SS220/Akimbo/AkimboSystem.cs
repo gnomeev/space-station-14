@@ -9,14 +9,12 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
-using Robust.Shared.Network;
 
 public sealed partial class AkimboSystem : EntitySystem
 {
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedCombatModeSystem _combatMode = default!;
-    [Dependency] private INetManager _netManager = default!;
 
     public override void Initialize()
     {
@@ -34,7 +32,7 @@ public sealed partial class AkimboSystem : EntitySystem
     private void OnExamined(Entity<AkimboComponent> ent, ref ExaminedEvent args)
     {
         var loc = Loc.GetString("akimbo-examined", ("level", ent.Comp.RequiredLevel));
-        args.PushMarkup(loc, 10);
+        args.PushMarkup(loc, 100);
     }
 
     private void OnInsert(Entity<AkimboComponent> ent, ref EntGotInsertedIntoContainerMessage args)
@@ -64,7 +62,7 @@ public sealed partial class AkimboSystem : EntitySystem
         if (!TryComp<ExperienceComponent>(args.User, out var expComp))
             return;
 
-        var skillEntity = expComp.SkillEntityContainer.ContainedEntity; // it's looks wrong to do idk
+        var skillEntity = expComp.SkillEntityContainer.ContainedEntity;
 
         if (!TryComp<AkimboOwnerComponent>(skillEntity, out var userComp))
             return;
@@ -72,9 +70,10 @@ public sealed partial class AkimboSystem : EntitySystem
         if (userComp.Level < ent.Comp.RequiredLevel)
             return;
 
+        var verbText = ent.Comp.IsOn ? Loc.GetString("akimbo-verb-disable") : Loc.GetString("akimbo-verb-enable");
         var verb = new Verb
         {
-            Text = Loc.GetString("akimbo-verb"),
+            Text = verbText,
             Act = () =>
             {
                 ent.Comp.IsOn = !ent.Comp.IsOn;
@@ -89,10 +88,16 @@ public sealed partial class AkimboSystem : EntitySystem
     {
         var user = args.SenderSession.AttachedEntity;
 
+        if (!TryComp<AkimboComponent>(GetEntity(ev.Gun), out var akimboComponent))
+            return;
+
+        if (!akimboComponent.IsOn)
+            return;
+
         if (!TryComp<ExperienceComponent>(user, out var expComp))
             return;
 
-        var skillEntity = expComp.SkillEntityContainer.ContainedEntity; // it's looks wrong to do idk
+        var skillEntity = expComp.SkillEntityContainer.ContainedEntity;
 
         if (!TryComp<AkimboOwnerComponent>(skillEntity, out var ownerComp))
             return;
@@ -108,13 +113,13 @@ public sealed partial class AkimboSystem : EntitySystem
             if (held == GetEntity(ev.Gun))
                 continue;
 
-            if (!TryComp<AkimboComponent>(held, out var akimboComponent))
+            if (!TryComp<AkimboComponent>(held, out var heldAkimboComponent))
                 continue;
 
             if (!TryComp<GunComponent>(held, out var gunComponent))
                 continue;
 
-            if (akimboComponent.IsOn && ownerComp.Level >= akimboComponent.RequiredLevel)
+            if (heldAkimboComponent.IsOn && ownerComp.Level >= heldAkimboComponent.RequiredLevel)
                 gunList.Add((held, gunComponent));
         }
 
