@@ -1,5 +1,6 @@
 namespace Content.Shared.SS220.Akimbo;
 
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CombatMode;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -59,15 +60,7 @@ public sealed partial class AkimboSystem : EntitySystem
         if (!args.CanInteract || !args.CanAccess)
             return;
 
-        if (!TryComp<ExperienceComponent>(args.User, out var expComp))
-            return;
-
-        var skillEntity = expComp.SkillEntityContainer.ContainedEntity;
-
-        if (!TryComp<AkimboOwnerComponent>(skillEntity, out var userComp))
-            return;
-
-        if (userComp.Level < ent.Comp.RequiredLevel)
+        if (!MeetsSkillRequirement(ent.Comp, args.User))
             return;
 
         var verbText = ent.Comp.IsOn ? Loc.GetString("akimbo-verb-disable") : Loc.GetString("akimbo-verb-enable");
@@ -87,30 +80,30 @@ public sealed partial class AkimboSystem : EntitySystem
     private void OnRequestShoot(RequestShootEvent ev, EntitySessionEventArgs args)
     {
         var user = args.SenderSession.AttachedEntity;
+        var gun = GetEntity(ev.Gun);
 
-        if (!TryComp<AkimboComponent>(GetEntity(ev.Gun), out var akimboComponent))
+        if (user == null)
+            return;
+
+        if (!TryComp<AkimboComponent>(gun, out var akimboComponent))
             return;
 
         if (!akimboComponent.IsOn)
             return;
 
-        if (!TryComp<ExperienceComponent>(user, out var expComp))
+        if (!_combatMode.IsInCombatMode(user))
             return;
 
-        var skillEntity = expComp.SkillEntityContainer.ContainedEntity;
-
-        if (!TryComp<AkimboOwnerComponent>(skillEntity, out var ownerComp))
-            return;
-
-        if (user == null || !_combatMode.IsInCombatMode(user))
+        if (MeetsSkillRequirement(akimboComponent, user.Value))
             return;
 
         var hands = _hands.EnumerateHeld(user.Value);
-        List<Entity<GunComponent>> gunList = new();
+        var coords = GetCoordinates(ev.Coordinates);
+        var target = GetEntity(ev.Target);
 
         foreach (var held in hands)
         {
-            if (held == GetEntity(ev.Gun))
+            if (held == gun)
                 continue;
 
             if (!TryComp<AkimboComponent>(held, out var heldAkimboComponent))
@@ -119,13 +112,37 @@ public sealed partial class AkimboSystem : EntitySystem
             if (!TryComp<GunComponent>(held, out var gunComponent))
                 continue;
 
-            if (heldAkimboComponent.IsOn && ownerComp.Level >= heldAkimboComponent.RequiredLevel)
-                gunList.Add((held, gunComponent));
-        }
+            if (!heldAkimboComponent.IsOn)
+                continue;
 
-        foreach (var gun in gunList)
-        {
-            _gun.AttemptShoot(user.Value, gun, GetCoordinates(ev.Coordinates), GetEntity(ev.Target));
+            if (MeetsSkillRequirement(heldAkimboComponent, user.Value))
+                continue;
+
+            _gun.AttemptShoot(user.Value, (held, gunComponent), coords, target);
         }
+    }
+
+    private bool TryGetAkimboOwner(EntityUid user, [NotNullWhen(true)] out AkimboOwnerComponent? owner)
+    {
+        owner = null;
+
+        if (!TryComp<ExperienceComponent>(user, out var experienceComp))
+            return false;
+
+        if (experienceComp.SkillEntityContainer.ContainedEntity is not { } skillEntity)
+            return false;
+
+        return TryComp(skillEntity, out owner);
+    }
+
+    private bool MeetsSkillRequirement(AkimboComponent akimbo, EntityUid user)
+    {
+        if (!akimbo.NeedSkill)
+            return true;
+
+        if (!TryGetAkimboOwner(user, out var akimboOwner))
+            return false;
+
+        return akimboOwner.Level >= akimbo.RequiredLevel;
     }
 }
