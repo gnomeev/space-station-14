@@ -32,6 +32,13 @@ public sealed partial class AkimboSystem : EntitySystem
 
     private void OnExamined(Entity<AkimboComponent> ent, ref ExaminedEvent args)
     {
+        if (ent.Comp.RequiredLevel == null)
+        {
+            var noLevelLoc = Loc.GetString("akimbo-examined-no-level");
+            args.PushMarkup(noLevelLoc, 100);
+            return;
+        }
+
         var loc = Loc.GetString("akimbo-examined", ("level", ent.Comp.RequiredLevel));
         args.PushMarkup(loc, 100);
     }
@@ -137,7 +144,7 @@ public sealed partial class AkimboSystem : EntitySystem
 
     private bool MeetsSkillRequirement(AkimboComponent akimbo, EntityUid user)
     {
-        if (!akimbo.NeedSkill)
+        if (akimbo.RequiredLevel == null)
             return true;
 
         if (!TryGetAkimboOwner(user, out var akimboOwner))
