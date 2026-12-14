@@ -94,7 +94,7 @@ public sealed partial class AkimboSystem : EntitySystem
         if (!_combatMode.IsInCombatMode(user))
             return;
 
-        if (MeetsSkillRequirement(akimboComponent, user.Value))
+        if (!MeetsSkillRequirement(akimboComponent, user.Value))
             return;
 
         var hands = _hands.EnumerateHeld(user.Value);
@@ -115,7 +115,7 @@ public sealed partial class AkimboSystem : EntitySystem
             if (!heldAkimboComponent.IsOn)
                 continue;
 
-            if (MeetsSkillRequirement(heldAkimboComponent, user.Value))
+            if (!MeetsSkillRequirement(heldAkimboComponent, user.Value))
                 continue;
 
             _gun.AttemptShoot(user.Value, (held, gunComponent), coords, target);
