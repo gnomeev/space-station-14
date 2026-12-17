@@ -14,8 +14,6 @@
   - type: PassiveBlockModifier
     passiveMeleeBlockModifier: 0.4
     passiveRangeBlockModifier: 0.4
-  - type: AkimboOwner
-    level: 1
 
 - type: skill
   id: CombatTrainingBase
@@ -34,7 +32,7 @@
     passiveMeleeBlockModifier: 0.6
     passiveRangeBlockModifier: 0.6
   - type: AkimboOwner
-    level: 2
+    level: 3
 
 - type: skill
   id: CombatTrainingTrained
