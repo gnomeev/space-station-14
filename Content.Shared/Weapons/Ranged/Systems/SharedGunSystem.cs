@@ -39,7 +39,6 @@ using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Content.Shared.Coordinates;
 
 namespace Content.Shared.Weapons.Ranged.Systems;
 

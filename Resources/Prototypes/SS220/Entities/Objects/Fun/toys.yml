@@ -278,10 +278,10 @@
           tags:
             - CartridgeCap
             - BulletFoam
-  # SS220-Akimbo-begin
+  # ss220-akimbo-add begin
   - type: Akimbo
     requiredLevel: null
-  # SS220-Akimbo-end
+  # ss220-akimbo-add end
 
 - type: entity
   name: Kardashev-Mosin
