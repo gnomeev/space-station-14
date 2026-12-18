@@ -7,6 +7,12 @@ public sealed partial class AkimboComponent : Component
     public bool IsOn = true;
 
     [DataField]
+    public Angle MinAngle;
+
+    [DataField]
+    public Angle MaxAngle;
+
+    [DataField]
     public float SpreadMultiplier = 1.75f;
 
     [DataField]

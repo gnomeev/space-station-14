@@ -39,7 +39,7 @@ public sealed partial class AkimboSystem : EntitySystem
             return;
         }
 
-        var loc = Loc.GetString("akimbo-examined", ("level", ent.Comp.RequiredLevel));
+        var loc = Loc.GetString("akimbo-examined", ("level", ent.Comp.RequiredLevel.Value));
         args.PushMarkup(loc, 100);
     }
 
@@ -58,8 +58,8 @@ public sealed partial class AkimboSystem : EntitySystem
         if (!ent.Comp.IsOn)
             return;
 
-        args.MinAngle *= ent.Comp.SpreadMultiplier;
-        args.MaxAngle *= ent.Comp.SpreadMultiplier;
+        args.MinAngle = (args.MinAngle + ent.Comp.MinAngle) * ent.Comp.SpreadMultiplier;
+        args.MaxAngle = (args.MaxAngle + ent.Comp.MaxAngle) * ent.Comp.SpreadMultiplier;
     }
 
     private void OnGetVerb(Entity<AkimboComponent> ent, ref GetVerbsEvent<Verb> args)
@@ -87,10 +87,10 @@ public sealed partial class AkimboSystem : EntitySystem
     private void OnRequestShoot(RequestShootEvent ev, EntitySessionEventArgs args)
     {
         var user = args.SenderSession.AttachedEntity;
-        if (!TryGetEntity(ev.Gun, out var gun))
+        if (user == null)
             return;
 
-        if (user == null)
+        if (!TryGetEntity(ev.Gun, out var gun))
             return;
 
         if (!TryComp<AkimboComponent>(gun, out var akimboComponent))
@@ -148,6 +148,6 @@ public sealed partial class AkimboSystem : EntitySystem
         if (!TryGetAkimboOwner(user, out var akimboOwner))
             return false;
 
-        return akimboOwner.Level >= akimbo.RequiredLevel;
+        return akimboOwner.Level >= akimbo.RequiredLevel.Value;
     }
 }
