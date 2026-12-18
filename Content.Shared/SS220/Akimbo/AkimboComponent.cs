@@ -3,18 +3,34 @@ namespace Content.Shared.SS220.Akimbo;
 [RegisterComponent]
 public sealed partial class AkimboComponent : Component
 {
+    /// <summary>
+    /// Whether akimbo mode is currently enabled on this weapon.
+    /// </summary>
     [DataField]
     public bool IsOn = true;
 
+    /// <summary>
+    /// Additional minimum spread angle added when akimbo mode is active.
+    /// </summary>
     [DataField]
     public Angle MinAngle;
 
+    /// <summary>
+    /// Additional maximum spread angle added when akimbo mode is active.
+    /// </summary>
     [DataField]
     public Angle MaxAngle;
 
+    /// <summary>
+    /// Multiplier applied to the weapon's spread angles while akimbo mode is active.
+    /// </summary>
     [DataField]
     public float SpreadMultiplier = 1.75f;
 
+    /// <summary>
+    /// Required skill level to use akimbo with this weapon.
+    /// Set to <see langword="null"/> if no skill is required.
+    /// </summary>
     [DataField]
     public int? RequiredLevel = 5;
 }
