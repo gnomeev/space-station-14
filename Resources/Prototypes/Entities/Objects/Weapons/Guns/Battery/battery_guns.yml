@@ -210,7 +210,7 @@
     - LaserWeapon
   # SS220-akimbo-add begin
   - type: Akimbo
-    requiredLevel: 5
+    requiredLevel: 4
   # SS220-akimbo-add end
 
 - type: entity
@@ -241,10 +241,6 @@
     tags:
     - Sidearm
     - LaserWeapon
-  # SS220-akimbo-add begin
-  - type: Akimbo
-    requiredLevel: 5
-  # SS220-akimbo-add end
 
 - type: entity
   name: makeshift laser pistol
@@ -286,7 +282,7 @@
     - LaserWeapon
   # SS220-akimbo-add begin
   - type: Akimbo
-    requiredLevel: 5
+    requiredLevel: 4
   # SS220-akimbo-add end
 
 - type: entity
@@ -383,7 +379,7 @@
   - type: DnaLockable #SS220-dna-lock
   # SS220-akimbo-add begin
   - type: Akimbo
-    requiredLevel: 5
+    requiredLevel: 3
   # SS220-akimbo-add end
 
 - type: entity

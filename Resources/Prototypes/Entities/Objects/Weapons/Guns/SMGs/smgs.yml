@@ -99,7 +99,7 @@
   - type: Appearance
   # SS220-akimbo-add begin
   - type: Akimbo
-    requiredLevel: 5
+    requiredLevel: 4
     # SS220-akimbo-add end
 
 - type: entity
@@ -314,7 +314,7 @@
   - type: Appearance
   # SS220-akimbo-add begin
   - type: Akimbo
-    requiredLevel: 5
+    requiredLevel: 4
   # SS220-akimbo-add end
 
 - type: entity
