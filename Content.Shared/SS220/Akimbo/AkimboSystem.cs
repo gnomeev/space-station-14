@@ -87,7 +87,8 @@ public sealed partial class AkimboSystem : EntitySystem
     private void OnRequestShoot(RequestShootEvent ev, EntitySessionEventArgs args)
     {
         var user = args.SenderSession.AttachedEntity;
-        var gun = GetEntity(ev.Gun);
+        if (!TryGetEntity(ev.Gun, out var gun))
+            return;
 
         if (user == null)
             return;
@@ -110,9 +111,6 @@ public sealed partial class AkimboSystem : EntitySystem
 
         foreach (var held in hands)
         {
-            if (held == gun)
-                continue;
-
             if (!TryComp<AkimboComponent>(held, out var heldAkimboComponent))
                 continue;
 
