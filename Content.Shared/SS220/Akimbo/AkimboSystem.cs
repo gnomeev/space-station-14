@@ -3,6 +3,7 @@ namespace Content.Shared.SS220.Akimbo;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CombatMode;
 using Content.Shared.Examine;
+using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.SS220.Experience.Components;
 using Content.Shared.Verbs;
@@ -45,17 +46,20 @@ public sealed partial class AkimboSystem : EntitySystem
 
     private void OnInsert(Entity<AkimboComponent> ent, ref EntGotInsertedIntoContainerMessage args)
     {
-        _gun.RefreshModifiers(ent.Owner);
+        RefreshAkimboModifiers(args.Container.Owner);
     }
 
     private void OnRemove(Entity<AkimboComponent> ent, ref EntGotRemovedFromContainerMessage args)
     {
-        _gun.RefreshModifiers(ent.Owner);
+        RefreshAkimboModifiers(args.Container.Owner);
     }
 
     private void OnGunRefresh(Entity<AkimboComponent> ent, ref GunRefreshModifiersEvent args)
     {
         if (!ent.Comp.IsOn)
+            return;
+
+        if (!HasAnotherAkimbo(ent))
             return;
 
         args.MinAngle = (args.MinAngle + ent.Comp.MinAngle) * ent.Comp.SpreadMultiplier;
@@ -71,13 +75,14 @@ public sealed partial class AkimboSystem : EntitySystem
             return;
 
         var verbText = ent.Comp.IsOn ? Loc.GetString("akimbo-verb-disable") : Loc.GetString("akimbo-verb-enable");
+        var user = args.User;
         var verb = new Verb
         {
             Text = verbText,
             Act = () =>
             {
                 ent.Comp.IsOn = !ent.Comp.IsOn;
-                _gun.RefreshModifiers(ent.Owner);
+                RefreshAkimboModifiers(user);
             },
         };
 
@@ -149,5 +154,42 @@ public sealed partial class AkimboSystem : EntitySystem
             return false;
 
         return akimboOwner.Level >= akimbo.RequiredLevel.Value;
+    }
+
+    private bool HasAnotherAkimbo(Entity<AkimboComponent> ent)
+    {
+        var user = Transform(ent.Owner).ParentUid;
+        if (!HasComp<HandsComponent>(user))
+            return false;
+
+        if (!_hands.IsHolding(user, ent.Owner))
+            return false;
+
+        var hands = _hands.EnumerateHeld(user);
+        foreach (var held in hands)
+        {
+            if (held == ent.Owner)
+                continue;
+
+            if (TryComp<AkimboComponent>(held, out var akimbo)
+             && akimbo.IsOn
+             && MeetsSkillRequirement(akimbo, user))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void RefreshAkimboModifiers(EntityUid ent)
+    {
+        if (!HasComp<HandsComponent>(ent))
+            return;
+
+        var hands = _hands.EnumerateHeld(ent);
+        foreach (var held in hands)
+        {
+            if (HasComp<AkimboComponent>(held))
+                _gun.RefreshModifiers(held);
+        }
     }
 }
