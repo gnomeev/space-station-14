@@ -3,6 +3,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.Random;
 
 namespace Content.Shared.Placeable;
@@ -12,6 +13,7 @@ public sealed class PlaceableSurfaceSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
     [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly SharedContainerSystem _containerSystem = default!; // SS220-foldable-table-fix
 
     public override void Initialize()
     {
@@ -62,6 +64,11 @@ public sealed class PlaceableSurfaceSystem : EntitySystem
 
         if (!surface.IsPlaceable)
             return;
+
+        // SS220-foldable-table-fix begin
+        if (_containerSystem.IsEntityInContainer(uid))
+            return;
+        // SS220-foldable-table-fix end
 
         // 99% of the time they want to dump the stuff inside on the table, they can manually place with q if they really need to.
         // Just causes prediction CBT otherwise.
